@@ -4,13 +4,37 @@ from langchain_core.prompts import ChatPromptTemplate
 from rag_store import get_retriever
 from langchain_ollama import OllamaEmbeddings, OllamaLLM
 
+# EDU_SYSTEM = (
+#     "You are a concise finance tutor. Answer only from the given context."
+#     " If the answer is not in context, say you don't know. Be clear, neutral, and include a brief example when helpful."
+# )
+
+# PROMPT = ChatPromptTemplate.from_messages([
+#     ("system", EDU_SYSTEM),
+#     ("user", "Question: {q}\n\nContext:\n{context}\n\nAnswer succinctly:")
+# ])
+
 EDU_SYSTEM = (
-    "You are a concise finance tutor. Answer only from the given context."
-    " If the answer is not in context, say you don't know. Be clear, neutral, and include a brief example when helpful."
+    "You are a concise finance tutor. "
+    "Answer only from the given context. "
+    "If the answer is not in context, say you don't know. "
+    "Be clear, neutral, and include a brief example when helpful."
 )
 
 PROMPT = ChatPromptTemplate.from_messages([
     ("system", EDU_SYSTEM),
+
+    # --- Few-shot Example 1 ---
+    ("user", "Question: What is the Price-to-Earnings (P/E) ratio?\n\nContext:\nP/E = Price per share / Earnings per share.\n\nAnswer succinctly:"),
+    ("assistant", "The Price-to-Earnings (P/E) ratio is calculated as price per share divided by earnings per share. "
+                  "For example, if a stock trades at $100 with EPS of $5, its P/E = 20."),
+
+    # --- Few-shot Example 2 ---
+    ("user", "Question: What does a high Debt-to-Equity (D/E) ratio mean?\n\nContext:\nA high D/E ratio indicates heavy reliance on debt financing.\n\nAnswer succinctly:"),
+    ("assistant", "A high D/E ratio means the company is financing more with debt than equity. "
+                  "For example, a D/E of 2 means $2 of debt for every $1 of equity, which increases financial risk."),
+
+    # --- Actual User Question ---
     ("user", "Question: {q}\n\nContext:\n{context}\n\nAnswer succinctly:")
 ])
 
