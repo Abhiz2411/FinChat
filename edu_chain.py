@@ -21,6 +21,7 @@ EDU_SYSTEM = (
     "Be clear, neutral, and include a brief example when helpful."
 )
 
+# v1
 PROMPT = ChatPromptTemplate.from_messages([
     ("system", EDU_SYSTEM),
 
@@ -37,6 +38,27 @@ PROMPT = ChatPromptTemplate.from_messages([
     # --- Actual User Question ---
     ("user", "Question: {q}\n\nContext:\n{context}\n\nAnswer succinctly:")
 ])
+
+# v2
+# PROMPT = ChatPromptTemplate.from_messages([
+#     ("system", "You are a professional finance analyst. "
+#                "Use the given context to provide a detailed explanation. "
+#                "Always break the answer into **Definition**, **Interpretation**, and **Example**. "
+#                "If context is missing, clearly state that you don't know."),
+
+#     ("user", "Question: {q}\n\nContext:\n{context}\n\nAnswer with sections: Definition, Interpretation, Example.")
+# ])
+
+# v3
+# PROMPT = ChatPromptTemplate.from_messages([
+#     ("system", "You are a friendly finance tutor. "
+#                "Use the context to explain concepts step by step, "
+#                "like you are teaching a beginner. "
+#                "If you don't know, admit it. Keep tone approachable."),
+
+#     ("user", "Student: {q}\n\nContext:\n{context}\n\nExplain step by step in simple words.")
+# ])
+
 
 def _fmt_context(docs) -> str:
     parts = []
