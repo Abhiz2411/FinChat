@@ -2,7 +2,7 @@
 import re
 from typing import Literal
 
-from langchain_openai import ChatOpenAI
+from langchain_ollama import OllamaEmbeddings, OllamaLLM
 from langchain_core.prompts import ChatPromptTemplate
 
 Intent = Literal["educational", "analysis"]
@@ -28,7 +28,8 @@ def heuristic_intent(user_input: str) -> Intent:
     # default to educational for purely conceptual asks
     return "educational"
 
-_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+# Local LLM
+_llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
 
 _prompt = ChatPromptTemplate.from_messages([
     ("system",
@@ -37,9 +38,15 @@ _prompt = ChatPromptTemplate.from_messages([
     ("user", "{q}")
 ])
 
-def llm_intent(user_input: str) -> Intent:
+def llm_intent(user_input: str) -> str:
     resp = _llm.invoke(_prompt.format_messages(q=user_input))
-    out = resp.content.strip().lower()
+
+    # Handle both Ollama (str) and ChatOpenAI (message object) cases
+    if isinstance(resp, str):
+        out = resp.strip().lower()
+    else:
+        out = getattr(resp, "content", str(resp)).strip().lower()
+
     return "educational" if "educational" in out else "analysis"
 
 def route(user_input: str) -> Intent:

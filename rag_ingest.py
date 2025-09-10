@@ -14,7 +14,10 @@ if USE_CHROMA:
 else:
     from langchain_community.vectorstores import FAISS
 
-from langchain_openai import OpenAIEmbeddings
+# from langchain_openai import OpenAIEmbeddings
+# from langchain_community.llms import Ollama
+# from langchain_community.embeddings import OllamaEmbeddings
+from langchain_ollama import OllamaEmbeddings, OllamaLLM
 
 load_dotenv()
 
@@ -49,7 +52,8 @@ def main():
     splitter = RecursiveCharacterTextSplitter(chunk_size=700, chunk_overlap=120)
     chunks = splitter.split_documents(docs)
 
-    embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+    # embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+    embeddings = OllamaEmbeddings(model="nomic-embed-text:latest")
     if USE_CHROMA:
         print("Building Chroma store…")
         vs = Chroma.from_documents(chunks, embedding=embeddings, persist_directory=str(STORE_DIR))

@@ -12,7 +12,11 @@ from edu_chain import answer_educational
 
 from ragas import evaluate
 from ragas.metrics import Faithfulness, AnswerRelevancy, ContextPrecision, ContextRecall
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+
+# ✅ Use Ollama (local LLM + embeddings)
+# from langchain_community.llms import Ollama
+# from langchain_community.embeddings import OllamaEmbeddings
+from langchain_ollama import OllamaEmbeddings, OllamaLLM
 
 load_dotenv()
 
@@ -54,11 +58,11 @@ def run_pipeline(q: str) -> Dict:
     docs = retriever.invoke(q)
     contexts = [d.page_content.strip() for d in docs if d.page_content.strip()]
 
-    # keep only top-1 context to avoid ragas IndexError
+    # keep only top-1 context for stability
     if contexts:
         contexts = [contexts[0]]
 
-    out = answer_educational(q)
+    out = answer_educational(q)   # <- make sure this also uses Ollama under the hood
     return {"answer": out["answer"], "contexts": contexts}
 
 
@@ -84,7 +88,6 @@ def main(limit: int | None = None):
         print("No valid records for evaluation.")
         return
 
-    # Build dataset in ragas-friendly format
     eval_data = {
         "question": [r["question"] for r in records],
         "contexts": [r["contexts"] for r in records],
@@ -100,12 +103,12 @@ def main(limit: int | None = None):
         ContextRecall(),
     ]
 
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-    emb = OpenAIEmbeddings(model="text-embedding-3-small")
+    # 🔥 Use Ollama models
+    llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+    emb = OllamaEmbeddings(model="nomic-embed-text:latest")
 
     result = evaluate(dataset, metrics=metrics, llm=llm, embeddings=emb)
 
-    # Save outputs
     df_scores = result.to_pandas()
     summary = getattr(result, "overall", getattr(result, "metrics", {}))
 

@@ -7,7 +7,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # LangChain / LangGraph
-from langchain_openai import ChatOpenAI
+# from langchain_openai import ChatOpenAI
+# from langchain_community.llms import Ollama
+# from langchain_community.embeddings import OllamaEmbeddings
+from langchain_ollama import OllamaEmbeddings, OllamaLLM
 from langgraph.graph import StateGraph, END
 from langgraph.types import Command
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -81,7 +84,8 @@ ANALYST_SYSTEM = (
     "Structure: Overview → Technicals → (Optional) Fundamentals → Risks → Catalysts → Bottom line."
 )
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.2)
+# llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.2)
+llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
 
 ############################
 # LangGraph State
@@ -142,8 +146,17 @@ def analysis_llm_node(state: GraphState) -> Command[GraphState]:
         f"Include clear takeaways and avoid overclaiming.\n\n"
         f"DATA JSON:\n{prices}"
     ))
+    # ai = llm.invoke([sys, human])
+    # return Command(update={"final": ai.content})
     ai = llm.invoke([sys, human])
-    return Command(update={"final": ai.content})
+
+    # Handle Ollama (string) and ChatOpenAI (ChatMessage) cases
+    if isinstance(ai, str):
+        final_answer = ai.strip()
+    else:
+        final_answer = getattr(ai, "content", str(ai))
+
+    return Command(update={"final": final_answer})
 
 ############################
 # Graph Wiring

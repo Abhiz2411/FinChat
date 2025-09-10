@@ -1,8 +1,8 @@
 # edu_chain.py
-from typing import Dict, List
-from langchain_openai import ChatOpenAI
+from typing import Dict
 from langchain_core.prompts import ChatPromptTemplate
 from rag_store import get_retriever
+from langchain_ollama import OllamaEmbeddings, OllamaLLM
 
 EDU_SYSTEM = (
     "You are a concise finance tutor. Answer only from the given context."
@@ -22,17 +22,27 @@ def _fmt_context(docs) -> str:
         parts.append(f"[{i}] ({src}) {d.page_content}")
     return "\n\n".join(parts)
 
-_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+# Local LLM + embeddings via Ollama
+llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+emb = OllamaEmbeddings(model="nomic-embed-text:latest")
 
 def answer_educational(q: str) -> Dict:
     retriever = get_retriever(k=4)
-    # docs = retriever.get_relevant_documents(q)
     docs = retriever.invoke(q)
     ctx = _fmt_context(docs)
     msg = PROMPT.format_messages(q=q, context=ctx)
-    ai = _llm.invoke(msg)
+
+    ai = llm.invoke(msg)
+
+    # Handle both string (Ollama) and object (ChatOpenAI) responses
+    if isinstance(ai, str):
+        answer_text = ai.strip()
+    else:
+        answer_text = getattr(ai, "content", str(ai))
+
     sources = []
     for i, d in enumerate(docs, 1):
         src = (d.metadata or {}).get("source", "faq_data/faqs.md")
         sources.append({"id": i, "source": src})
-    return {"answer": ai.content, "sources": sources}
+
+    return {"answer": answer_text, "sources": sources}
