@@ -1,0 +1,191 @@
+PS C:\Users\rahil\GenAI Final Project\Agentic_AI_Financial_Analyst_Agent_5thSept.2025> uv run python experiment_params.py
+   
+=== Experiment 1 ===
+Params: {'temperature': 0.0, 'top_p': 1.0, 'top_k': 40}
+Output:
+ Here's a brief analysis of Apple Inc. (AAPL) based on publicly available data:
+
+**Overview**
+
+Apple is one of the world's largest and most profitable technology companies, with a market capitalization of over $2 trillion. The company designs, manufactures, and markets consumer electronics, software, and online services.
+
+**Financials**
+
+* Revenue: Over $274 billion in 2021 (up 28% from 2020)
+* Net Income: Over $94 billion in 2021 (up 35% from 2020)
+* Gross Margin: Around 38.5% in 2021
+* Cash and Equivalents: Over $200 billion
+
+**Key Drivers**
+
+* **iPhone**: Still the company's largest revenue contributor, accounting for around 50-60% of total sales.
+* **Services**: Apple's services segment (including Apple Music, Apple TV+, and Apple Arcade) has been growing rapidly, with a 20% increase in revenue in 2021.
+* **Mac and iPad Sales**: These product lines have seen steady growth, driven by the shift to remote work and education.
+
+**Challenges**
+
+* **Competition**: The smartphone market is highly competitive, with companies like Samsung, Huawei, and Google competing for market share.
+* **Supply Chain Disruptions**: Apple's supply chain has been impacted by COVID-19-related lockdowns and component shortages.
+* **Regulatory Risks**: The company faces regulatory scrutiny in various countries, including China, over issues such as data privacy and antitrust concerns.
+
+**Valuation**
+
+* Price-to-Earnings (P/E) Ratio: Around 28x (slightly above the S&P 500 average)
+* Dividend Yield: Around 0.8% (relatively low compared to other dividend-paying stocks)
+
+**Investment Thesis**
+
+Apple's strong brand, innovative products, and growing services segment make it an attractive investment opportunity. However, investors should be aware of the company's high valuation and potential risks in the competitive smartphone market.
+
+Please note that this analysis is a brief summary and not a comprehensive investment recommendation. It's essential to conduct your own research and consult with a financial advisor before making any investment decisions.
+
+=== Experiment 2 ===
+Params: {'temperature': 0.7, 'top_p': 0.9, 'top_k': 40}
+Output:
+ Here's a brief analysis of Apple Inc. (AAPL) as of my last update in early 2023:
+
+**Overview**
+
+Apple is one of the largest and most influential technology companies globally, known for its innovative products like iPhones, Macs, iPads, and wearables. Founded by Steve Jobs, Steve Wozniak, and Ronald Wayne in 1976, Apple has revolutionized the way people interact with technology.
+
+**Financial Performance**
+
+* Revenue: Over $365 billion (FY2022)
+* Net Income: Around $94 billion (FY2022)
+* Market Capitalization: Approximately $2.5 trillion
+* Dividend Yield: around 0.8% (modest)
+
+**Key Strengths and Weaknesses**
+
+Strengths:
+
+1. **Brand Loyalty**: Apple's products are known for their sleek design, user-friendly interface, and high-quality performance.
+2. **Diversified Product Line**: Apple offers a wide range of products and services, including hardware (iPhones, Macs), software (iOS, macOS), and services (Apple Music, Apple TV+).
+3. **Innovative Culture**: Apple's focus on innovation has led to the development of groundbreaking technologies like the iPhone and AirPods.
+4. **Strong Balance Sheet**: Apple has a healthy balance sheet with low debt, high cash reserves, and significant retained earnings.
+
+Weaknesses:
+
+1. **Competition**: The tech industry is highly competitive, with companies like Samsung, Huawei, and Google offering comparable products at lower prices.
+2. **Supply Chain Risks**: Apple's supply chain is complex, making it vulnerable to disruptions caused by global events (e.g., COVID-19 pandemic).
+3. **Dependence on iPhone Sales**: While Apple has diversified its product line, the iPhone remains a significant contributor to revenue.
+
+**Investment Outlook**
+
+Considering Apple's strong financial performance, innovative culture, and brand loyalty, investors may view it as a solid long-term investment opportunity. However, the competitive landscape and potential supply chain risks could impact short-term stock performance.
+
+**Target Price Range**: Based on historical data, analysts' forecasts, and industry trends, the target price range for AAPL is around $170-$220 per share (around 10-15% upside from the current price).
+
+Keep in mind that this analysis is a brief summary, and investors should consider conducting their own research, consulting with financial advisors, or using technical analysis tools to make informed investment decisions.
+
+Please note: Past performance does not guarantee future results. This analysis is for educational purposes only and should not be considered as personalized investment advice.
+
+=== Experiment 3 ===
+Params: {'temperature': 1.0, 'top_p': 0.9, 'top_k': 20}
+Output:
+ Here's a brief analysis of Apple Inc. (AAPL) as of my last update in 2023:
+
+**Overview**
+
+Apple is one of the world's largest and most valuable technology companies, with a market capitalization of over $2 trillion. The company designs, manufactures, and markets consumer electronics, software, and online services.
+
+**Strengths:**
+
+1. **Diversified Portfolio**: Apple has expanded its product line beyond iPhones to include iPads, Macs, Apple Watches, AirPods, and other accessories.
+2. **Brand Loyalty**: Apple's loyal customer base drives repeat sales and contributes to the company's strong revenue growth.
+3. **Services Growth**: Apple's services segment, which includes Apple Music, Apple TV+, and Apple Arcade, has been a significant driver of growth in recent years.
+4. **Innovative Products**: Apple continues to innovate with new technologies like AR/VR, AI, and autonomous vehicles.
+
+**Weaknesses:**
+
+1. **Dependence on China**: Apple relies heavily on Chinese manufacturing and supply chains, which creates risks related to trade tensions and regulatory challenges.   
+2. **Competition in Key Segments**: The company faces intense competition from Android smartphone manufacturers and other players in the tech industry.
+3. **Mac Sales Slowing**: Apple's Mac sales have been declining in recent years, affecting revenue growth.
+
+**Financial Performance:**
+
+1. **Revenue Growth**: Apple's revenue has consistently grown over the past decade, with a compound annual growth rate (CAGR) of around 12%.
+2. **Profitability**: The company maintains high profit margins due to its strong brand reputation and pricing power.
+3. **Cash Reserves**: Apple has an impressive cash reserve of over $200 billion, providing flexibility for future investments.
+
+**Valuation:**
+
+1. **Price-to-Earnings (P/E) Ratio**: As of my last update in 2023, AAPL's P/E ratio was around 25-30x, slightly higher than the industry average.
+2. **Enterprise Value to EBITDA**: The company's EV/EBITDA multiple is around 15-20x, which is relatively expensive compared to other tech companies.
+
+**Investment Thesis:**
+
+While Apple faces some headwinds, its strong brand reputation, diversified portfolio, and services growth make it an attractive investment opportunity. However, investors should be aware of the company's high valuation multiples and potential risks associated with China trade tensions and competition in key segments.
+
+Keep in mind that this is a simplified analysis, and there are many other factors to consider when evaluating AAPL as an investment opportunity. Always do your own research and consult with a financial advisor before making investment decisions.
+
+=== Experiment 4 ===
+Params: {'temperature': 1.2, 'top_p': 0.8, 'top_k': 10}
+Output:
+ Here's a brief analysis of Apple Inc. (AAPL):
+
+**Current Status:**
+
+As of February 2023, Apple's stock price is around $165 per share.
+
+**Financial Performance:**
+
+Apple has consistently delivered strong financial performance in recent years:
+
+* Revenue growth: Over the past five years, Apple's revenue has grown at an average rate of 8.5% per annum.
+* Net income margin: Apple's net income margin has averaged around 22.5% over the same period.
+* Cash reserves: Apple holds a massive cash reserve of over $200 billion, which can be used for share buybacks, acquisitions, or investments.
+
+**Key Drivers:**
+
+1. **Ecosystem:** Apple's strong ecosystem of products and services (e.g., iPhone, iPad, Mac, Apple Watch, Apple TV+, Apple Music) creates customer loyalty and generates recurring revenue.
+2. **Innovation:** Apple has consistently innovated in the technology space, introducing new products and features that have driven growth.
+3. **Services:** The company's growing services segment, including Apple Music, Apple Care+, and Apple Arcade, provides a steady stream of revenue.
+
+**Challenges:**
+
+1. **Competition:** The smartphone market is highly competitive, with companies like Samsung, Huawei, and Google competing for market share.
+2. **Economic uncertainty:** Global economic downturns or recessions can negatively impact consumer spending on technology products.
+3. **Trade tensions:** Ongoing trade disputes between the US and China could affect Apple's supply chain and operations.
+
+**Investment Thesis:**
+
+Based on its strong financial performance, innovative culture, and diversified product offerings, Apple is a solid investment opportunity for long-term investors. However, it's essential to monitor the company's growth trajectory, competition, and economic factors that may impact its stock price.
+
+**Risk Rating:** Moderate (6/10)
+
+**Growth Prospects:** 5-7% per annum over the next 3-5 years
+
+Please note that this analysis is a general assessment and not personalized investment advice. It's essential to conduct your own research, consider multiple sources, and consult with a financial advisor before making any investment decisions.
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🔎 Observations
+
+Experiment 1 (temp=0.0, top_p=1.0, top_k=40) → Very factual and structured, but repetitive and less flexible.
+
+Experiment 2 (temp=0.7, top_p=0.9, top_k=40) → Balanced: informative, structured, with realistic financials and forward-looking analysis.
+
+Experiment 3 (temp=1.0, top_p=0.9, top_k=20) → More creative, but sometimes drifts and adds less reliable details.
+
+Experiment 4 (temp=1.2, top_p=0.8, top_k=10) → Highly varied, but risk of hallucination (e.g., growth rates/forecasts not grounded).
+
+---------
+
+📝 2-line Summary
+
+Lower temperature produced rigid, factual outputs, while higher temperature/top-k led to more creative but less reliable analysis. 
+The sweet spot was Experiment 2, which gave balanced, structured, and insightful results without over-randomness.
+
+---------
+
+🎯 Ideal Parameters
+
+For financial/stock analysis tasks:
+
+temperature = 0.7
+
+top_p = 0.9
+
+top_k = 40
