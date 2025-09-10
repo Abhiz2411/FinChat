@@ -1,193 +1,139 @@
-# Agentic Financial Analyst — Run & Use Guide
+# Financial Analyst Agent with RAG, Ollama, and LangGraph
 
-This guide explains how to set up, run, and interact with the project using the **Gradio UI** (`gradio_app.py`) and **tools** (`tools.py`). It also includes LangSmith tracing and troubleshooting.
+## 📌 Project Overview
+This project is a **Financial Analyst AI Agent** that combines:
+- **Retrieval-Augmented Generation (RAG)** with FAISS vector database for finance FAQs.
+- **LangGraph** for workflow orchestration (routing between educational Q&A and stock analysis).
+- **Ollama** for fully local LLM inference (Llama 3.1 8B-Instruct with quantization).
+- **Technical indicator tools** (RSI, MACD, VWAP, Stochastic) for stock analysis via `yfinance` and `ta`.
+- **Prompt versioning** and **few-shot prompting** for experimentation with styles.
+- **RAGAS** evaluation for measuring faithfulness, answer relevancy, and retrieval quality.
+
+The agent can:
+1. Answer **educational finance questions** (e.g., *What is ROE?*).
+2. Perform **stock analysis** (e.g., *Analyze GOOG*), generating charts and structured analysis.
+3. Run fully on **local LLMs (Ollama)** with embeddings from `nomic-embed-text`.
 
 ---
 
-## 1) Requirements
+## ⚙️ Project Flow
+1. **User query** → routed via `router.py`:
+   - *Educational intent* → FAQ RAG (`edu_chain.py`).
+   - *Analysis intent* → Stock data + indicators (`tools.py`) → LLM analysis (`app.py`).
 
-- Python **3.11+** (3.12 OK)
-- **uv** (recommended): https://docs.astral.sh/uv/
-- An **OpenAI API key**
-- Internet access (for `yfinance`)
+2. **Educational flow**:
+   - Query is embedded → FAISS vector store returns context from `faq_data/`.
+   - Context + prompt → LLM generates concise or detailed explanation (few-shot enabled).
+
+3. **Analysis flow**:
+   - Extract ticker symbol → fetch stock OHLCV + indicators from Yahoo Finance.
+   - Indicators summarized → passed to LLM with structured analyst prompt.
+   - LLM generates structured sections: *Overview, Technicals, Risks, Catalysts, Bottom Line*.
+
+4. **Evaluation**:
+   - `ragas_eval.py` runs RAGAS metrics to evaluate educational QA pipeline.
 
 ---
 
-## 2) Project layout (final)
+## 🛠️ Installation
 
+Ensure you have **Ollama** installed and models pulled:
+```bash
+ollama pull llama3.1:8b-instruct-q4_K_M
+ollama pull nomic-embed-text:latest
 ```
-project-root/
-├─ app.py              # LangGraph app (backend)
-├─ gradio_app.py       # Gradio UI (RUN THIS)
-├─ tools.py            # yfinance tools (prices + indicators; financial ratios)
-├─ .env.example        # sample env vars (copy → .env and fill)
-├─ README_Run_and_Use.md  # this document
-├─ pyproject.toml      # Dependencies
-└─ uv.lock              # Tracks dependencies for reproducible installs
-```
 
----
-
-## 3) Install dependencies
-
-Using **uv**:
-
-```powershell
+Install dependencies using **uv**:
+```bash
 uv venv
 uv sync
 ```
 
-Using **pip**:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\activate
-pip install -U langgraph langchain langchain_openai pandas ta python-dotenv yfinance gradio matplotlib langsmith
+If you add new packages, use:
+```bash
+uv add <package-name>
 ```
 
 ---
 
-## 4) Environment variables
+## 🚀 Usage
 
-Create **`.env`** from `.env.example`:
-
-```env
-OPENAI_API_KEY=sk-...your-key...
-OPENAI_MODEL=gpt-4o-mini
-
-# LangSmith (observability)
-LANGCHAIN_TRACING_V2=true
-LANGCHAIN_ENDPOINT=https://api.smith.langchain.com
-LANGCHAIN_API_KEY=lsv2_...your-langsmith-key...
-LANGCHAIN_PROJECT=financial-analyst-agent
+### 1. Ingest FAQ data into FAISS
+```bash
+# Rebuild vector store from faq_data/
+uv run python rag_ingest.py
 ```
 
-Do **not** submit your real `.env`; submit `.env.example`.
-
----
-
-## 5) Run the UI
-
-```powershell
-uv run python .\gradio_app.py
-```
-- Open the local URL (e.g., `http://127.0.0.1:7860`).
-- Enter **Ticker** (e.g., `TSLA`) and **Question** (e.g., “Should I buy this stock?”).
-- Pick **OpenAI Model** and click **Run Analysis**.
-
-You’ll see a structured report with sections:
-- Price & Trend
-- Technical Indicators (RSI/Stochastic/MACD/VWAP)
-- Financial Health (P/E, P/B, D/E, Margins, ROE, Market Cap)
-- Conclusion
-- Answer to User
-
-The UI also shows:
-- **Charts**: Close, RSI, MACD (optional)
-- **Fetch Meta**: the price data interval actually used (weekly or daily fallback)
-
-For a public demo link, change the last line:
-```python
-demo.launch(share=True)
+### 2. Run CLI agent
+```bash
+uv run python app.py --q "What is ROE?"
+uv run python app.py --q "Analyze GOOG"
 ```
 
----
-
-## 🚀 Features
-- **Stock Data Retrieval:** Real-time and historical data with [yfinance](https://pypi.org/project/yfinance/).  
-- **Technical Indicators:** RSI, MACD, Stochastic Oscillator, VWAP via [ta](https://pypi.org/project/ta/).  
-- **Financial Metrics:** P/E ratio, Debt-to-Equity, Profit Margins.  
-- **AI-Generated Analysis:** Summarized insights with GPT-4 (or gpt-4o-mini).  
-- **Agentic Flow:** Built with LangGraph for orchestrating tools and conversational logic.  
-
----
-
-## 🛠️ Tech Stack
-- [LangGraph](https://github.com/langchain-ai/langgraph)  
-- [LangChain](https://github.com/langchain-ai/langchain)  
-- [OpenAI API](https://platform.openai.com/)  
-- [pandas](https://pandas.pydata.org/)  
-- [ta](https://pypi.org/project/ta/)  
-- [yfinance](https://pypi.org/project/yfinance/)  
-- [python-dotenv](https://pypi.org/project/python-dotenv/)  
-
-## 6) How it works
-
-- `app.py` builds a **LangGraph** with an analyst node and a **ToolNode**.
-- The analyst node prompts **OpenAI** and produces the final report.
-- If tools are needed, `ToolNode` executes:
-  - `get_stock_prices(ticker)` → OHLCV + indicators
-  - `get_financial_metrics(ticker)` → ratios
-- `gradio_app.py` streams the graph and renders results; it separately calls the prices tool to render small charts.
-
----
-
-## 7) LangSmith tracing
-
-With the `.env` set above, you’ll see runs in LangSmith:
-- `gradio_analyze` (each UI click)
-- `fundamental_analyst` (LLM node)
-- Tool runs: `get_stock_prices`, `get_financial_metrics`
-
-Open LangSmith → your project to inspect inputs/outputs and timings.
-
----
-
-## 8) Troubleshooting
-
-**A) OpenAI error about 'tool' messages**  
-If you ever see:
+### 3. Launch Gradio UI
+```bash
+uv run python gradio_app.py
 ```
-Invalid parameter: messages with role 'tool' must be a response to a preceding message with 'tool_calls'
+- Enter educational questions or stock tickers.
+- Charts (price, RSI, MACD, stochastic) are plotted automatically.
+- Educational answers show citations from vector DB.
+
+### 4. Run RAGAS Evaluation
+```bash
+uv run python ragas_eval.py
 ```
-Ensure the analyst node **does not** bind tools on the model. The included `app.py` uses `llm.invoke(...)` directly (correct for LangGraph’s `ToolNode`).
-
-**B) `NameError: Annotated is not defined`**  
-Add `from typing import Annotated` in any module that uses it (e.g., `app.py`). Tools already include it.
-
-**C) Gradio image error (`BytesIO`)**  
-The UI saves charts to temp files and returns **file paths** (already fixed).
-
-**D) yfinance MultiIndex**  
-Handled by normalization; weekly first, then daily fallback if needed.
-
-**E) Corporate proxy**  
-If downloads fail, set `HTTP_PROXY`/`HTTPS_PROXY` before running.
+Outputs reports in `reports/ragas_scores.csv` and `reports/ragas_report.md`.
 
 ---
 
-## 9) What to submit
+## 🧪 Experiments
 
-- ✅ `app.py`
-- ✅ `gradio_app.py`
-- ✅ `tools.py`
-- ✅ `.env.example`
-- ✅ This README
+### Few-shot prompting
+- 2-shot examples included in `edu_chain.py` prompt.
+- Improves consistency of answers with examples.
 
-**Omit**: virtual envs, caches, temp images, and debug scripts.
+### Prompt versioning
+- Multiple prompt versions (v1, v2, v3) available.
+- Switch by passing `version` param in `answer_educational()`.
+
+### Conversational memory
+- Can be enabled with `ConversationBufferMemory` in LangChain for follow-up queries.
+
+### Generation parameters
+Experiment with:
+- `temperature` (0.3–0.7 for finance tasks)
+- `top_p` (0.9)
+- `top_k` (40)
 
 ---
 
-## 10) Quick commands
-
-```powershell
-# Setup (uv)
-uv venv
-uv sync
-
-# Run UI
-uv run python .\gradio_app.py
+## 📂 Project Structure
+```
+.
+├── app.py              # LangGraph workflow for routing & analysis
+├── router.py           # Intent router (educational vs analysis)
+├── edu_chain.py        # RAG chain for educational questions
+├── rag_ingest.py       # Build FAISS vector DB from faq_data/
+├── rag_store.py        # Load retriever from FAISS
+├── tools.py            # Stock indicators + yfinance utils
+├── gradio_app.py       # Web UI
+├── ragas_eval.py       # RAGAS evaluation script
+├── faq_data/           # FAQ markdown files
+├── reports/            # RAGAS reports & evaluation results
+└── prompts/            # Optional: prompt versions
 ```
 
 ---
 
-## 11) Project summary
+## 🙌 Usage Notes
+- Ollama models run locally — no OpenAI API required.
+- For better structured financial analysis, keep prompts clear & structured.
+- Re-run `rag_ingest.py` whenever new FAQ docs are added.
+- Adjust LLM generation parameters (`temperature`, `top_p`, `top_k`) in `app.py` for experimentation.
 
-This Agentic Financial Analyst automates stock analysis using:
-- **yfinance** for recent and historical prices
-- **ta** for RSI, Stochastic, MACD, VWAP
-- **OpenAI** (via LangChain) for concise, sectioned analysis
-- **LangGraph** to orchestrate tool use
-- **LangSmith** for tracing
+---
 
-It produces an objective, actionable summary and can be extended later with RAG/MCP.
+## 🎯 Ideal Defaults
+- LLM: `llama3.1:8b-instruct-q4_K_M`
+- Embeddings: `nomic-embed-text:latest`
+- Params: `temperature=0.7, top_p=0.9, top_k=40`
