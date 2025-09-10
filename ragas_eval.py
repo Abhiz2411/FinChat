@@ -104,7 +104,13 @@ def main(limit: int | None = None):
     ]
 
     # 🔥 Use Ollama models
-    llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+    # llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+    llm = OllamaLLM(
+    model="llama3.1:8b-instruct-q4_K_M",
+    temperature=0.7,
+    top_p=0.9,
+    top_k=40,
+)
     emb = OllamaEmbeddings(model="nomic-embed-text:latest")
 
     result = evaluate(dataset, metrics=metrics, llm=llm, embeddings=emb)

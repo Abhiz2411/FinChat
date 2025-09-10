@@ -23,7 +23,13 @@ def _fmt_context(docs) -> str:
     return "\n\n".join(parts)
 
 # Local LLM + embeddings via Ollama
-llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+# llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+llm = OllamaLLM(
+    model="llama3.1:8b-instruct-q4_K_M",
+    temperature=0.7,
+    top_p=0.9,
+    top_k=40,
+)
 emb = OllamaEmbeddings(model="nomic-embed-text:latest")
 
 def answer_educational(q: str) -> Dict:

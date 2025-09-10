@@ -29,7 +29,13 @@ def heuristic_intent(user_input: str) -> Intent:
     return "educational"
 
 # Local LLM
-_llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+# _llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+_llm = OllamaLLM(
+    model="llama3.1:8b-instruct-q4_K_M",
+    temperature=0.7,
+    top_p=0.9,
+    top_k=40,
+)
 
 _prompt = ChatPromptTemplate.from_messages([
     ("system",

@@ -99,7 +99,13 @@ ANALYST_SYSTEM = (
     "Bottom Line\n"
 )
 
-llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+# llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+llm = OllamaLLM(
+    model="llama3.1:8b-instruct-q4_K_M",
+    temperature=0.7,
+    top_p=0.9,
+    top_k=40,
+)
 
 
 ############################
