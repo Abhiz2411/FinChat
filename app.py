@@ -1,4 +1,3 @@
-# app.py
 import os
 import argparse
 from typing import Dict, Any
@@ -6,39 +5,29 @@ from typing import Dict, Any
 from dotenv import load_dotenv
 load_dotenv()
 
-# LangChain / LangGraph
-# from langchain_openai import ChatOpenAI
-# from langchain_community.llms import Ollama
-# from langchain_community.embeddings import OllamaEmbeddings
 from langchain_ollama import OllamaEmbeddings, OllamaLLM
 from langgraph.graph import StateGraph, END
 from langgraph.types import Command
 from langchain_core.messages import SystemMessage, HumanMessage
 
-# Our router + RAG chain
 from router import route
 from edu_chain import answer_educational
-
-# Your existing tools; this imports your indicator function
 from tools import get_stock_prices
 
-
-# New code for graph plot issue
-# --- app.py (helpers) ---
 import json
 from typing import Any, Dict, List
 
+
+############################
+# Helpers
+############################
 def _extract_ticker(text: str) -> str:
     import re
     m = re.findall(r"\b[A-Z]{1,5}\b", text)
     return m[-1] if m else "AAPL"
 
+
 def _coerce_prices_payload(raw: Any) -> Dict[str, List[Dict[str, Any]]]:
-    """
-    Accepts: dict OR JSON string from the tool.
-    Normalizes keys to: prices, vwap, rsi, macd, macd_signal, stoch_k, stoch_d
-    Each value is a list of {date, value} (prices may be {date, close}).
-    """
     if isinstance(raw, str):
         try:
             raw = json.loads(raw)
@@ -55,9 +44,7 @@ def _coerce_prices_payload(raw: Any) -> Dict[str, List[Dict[str, Any]]]:
             for k in value_keys:
                 if k in item:
                     v = item[k]; break
-            # sometimes yfinance dicts are like {"Close": x}
             if v is None:
-                # pick first numeric-looking field (fallback)
                 for k, val in item.items():
                     if k.lower() != "date" and isinstance(val, (int, float)):
                         v = val; break
@@ -66,7 +53,7 @@ def _coerce_prices_payload(raw: Any) -> Dict[str, List[Dict[str, Any]]]:
         return out
 
     norm = {}
-    norm["prices"]       = _norm_list(raw.get("prices") or raw.get("price") or raw.get("closes"), value_keys=("close","Close","value"))
+    norm["prices"]       = _norm_list(raw.get("prices") or raw.get("price") or raw.get("closes"))
     norm["vwap"]         = _norm_list(raw.get("vwap"))
     norm["rsi"]          = _norm_list(raw.get("rsi"))
     norm["macd"]         = _norm_list(raw.get("macd"))
@@ -76,16 +63,44 @@ def _coerce_prices_payload(raw: Any) -> Dict[str, List[Dict[str, Any]]]:
     return norm
 
 
+def format_indicators(prices: dict) -> str:
+    """Turn tool_results JSON into a concise text summary for the LLM."""
+    lines = []
+    if "prices" in prices and prices["prices"]:
+        last = prices["prices"][-1]
+        lines.append(f"Latest Close: {last['value']:.2f} on {last['date']}")
+    if "rsi" in prices and prices["rsi"]:
+        lines.append(f"RSI: {prices['rsi'][-1]['value']:.2f}")
+    if "macd" in prices and prices["macd"]:
+        lines.append(f"MACD: {prices['macd'][-1]['value']:.2f}")
+    if "macd_signal" in prices and prices["macd_signal"]:
+        lines.append(f"Signal: {prices['macd_signal'][-1]['value']:.2f}")
+    if "stoch_k" in prices and prices["stoch_k"]:
+        lines.append(f"Stoch %K: {prices['stoch_k'][-1]['value']:.2f}")
+    if "stoch_d" in prices and prices["stoch_d"]:
+        lines.append(f"Stoch %D: {prices['stoch_d'][-1]['value']:.2f}")
+    if "vwap" in prices and prices["vwap"]:
+        lines.append(f"VWAP: {prices['vwap'][-1]['value']:.2f}")
+    return "\n".join(lines)
+
+
 ############################
-# Shared LLMs
+# Shared LLM
 ############################
 ANALYST_SYSTEM = (
-    "You are a disciplined equity analyst. Use the provided tool results to craft a balanced, sourced analysis. "
-    "Structure: Overview → Technicals → (Optional) Fundamentals → Risks → Catalysts → Bottom line."
+    "You are a professional equity analyst. "
+    "Use the provided indicators to craft a structured, insightful stock analysis. "
+    "Do NOT describe raw JSON. "
+    "Always use this format:\n\n"
+    "Overview\n"
+    "Technicals\n"
+    "Risks\n"
+    "Catalysts\n"
+    "Bottom Line\n"
 )
 
-# llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.2)
 llm = OllamaLLM(model="llama3.1:8b-instruct-q4_K_M")
+
 
 ############################
 # LangGraph State
@@ -94,9 +109,10 @@ from typing import TypedDict, Optional
 
 class GraphState(TypedDict):
     question: str
-    mode: str              # 'educational' | 'analysis'
+    mode: str
     tool_results: Dict[str, Any]
     final: Optional[str]
+
 
 ############################
 # Nodes
@@ -104,6 +120,7 @@ class GraphState(TypedDict):
 def route_node(state: GraphState) -> Command[GraphState]:
     mode = route(state["question"])
     return Command(update={"mode": mode})
+
 
 def edu_node(state: GraphState) -> Command[GraphState]:
     q = state["question"]
@@ -113,14 +130,12 @@ def edu_node(state: GraphState) -> Command[GraphState]:
     final = f"{ans}\n\n**Sources**:\n{cites}"
     return Command(update={"final": final})
 
+
 def analysis_tools_node(state: GraphState) -> Command[GraphState]:
     q = state["question"]
     ticker = _extract_ticker(q)
-
-    # Call the tool the modern way
     try:
         if hasattr(get_stock_prices, "invoke"):
-            # If a schema is defined, pass a dict; otherwise pass the arg directly
             if getattr(get_stock_prices, "args_schema", None):
                 raw = get_stock_prices.invoke({"ticker": ticker})
             else:
@@ -135,22 +150,23 @@ def analysis_tools_node(state: GraphState) -> Command[GraphState]:
     print("DEBUG price sample:", payload.get("prices", [])[:3])
     return Command(update={"tool_results": {"ticker": ticker, "prices": payload}})
 
+
 def analysis_llm_node(state: GraphState) -> Command[GraphState]:
     tr = state["tool_results"]
     ticker = tr["ticker"]
     prices = tr["prices"]
+
     sys = SystemMessage(content=ANALYST_SYSTEM)
+    indicators_text = format_indicators(prices)
+
     human = HumanMessage(content=(
         f"User asked: {state['question']}\n\n"
-        f"Analyze {ticker} using the provided technical indicators JSON below. "
-        f"Include clear takeaways and avoid overclaiming.\n\n"
-        f"DATA JSON:\n{prices}"
+        f"Please analyze {ticker} stock using the technical indicators below. "
+        f"Do not describe the raw numbers; instead interpret them like an equity analyst.\n\n"
+        f"{indicators_text}"
     ))
-    # ai = llm.invoke([sys, human])
-    # return Command(update={"final": ai.content})
-    ai = llm.invoke([sys, human])
 
-    # Handle Ollama (string) and ChatOpenAI (ChatMessage) cases
+    ai = llm.invoke([sys, human])
     if isinstance(ai, str):
         final_answer = ai.strip()
     else:
@@ -158,12 +174,12 @@ def analysis_llm_node(state: GraphState) -> Command[GraphState]:
 
     return Command(update={"final": final_answer})
 
+
 ############################
 # Graph Wiring
 ############################
 def build_graph():
     g = StateGraph(GraphState)
-
     g.add_node("route", route_node)
     g.add_node("edu", edu_node)
     g.add_node("analysis_tools", analysis_tools_node)
@@ -171,7 +187,6 @@ def build_graph():
 
     g.set_entry_point("route")
 
-    # Conditional edges
     def on_route(state: GraphState):
         if state["mode"] == "educational":
             return "edu"
@@ -184,19 +199,18 @@ def build_graph():
 
     return g.compile()
 
+
 def run_cli(question: str):
     app = build_graph()
-    # Initial graph state
     init = {"question": question, "mode": "", "tool_results": {}, "final": None}
-    # Direct (non-streaming) execution returns the final state dict
     result = app.invoke(init)
     return result.get("final") or "(no answer produced)"
+
 
 def run_for_ui(question: str):
     app = build_graph()
     init = {"question": question, "mode": "", "tool_results": {}, "final": None}
     state = app.invoke(init)
-    # Return everything the UI might need
     return {
         "mode": state.get("mode"),
         "answer": state.get("final"),
